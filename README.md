@@ -4,6 +4,14 @@
 
 **[直接打开喵扫网页版](https://impulseeee.github.io/my_test_repository/miaoscan/)** · [GitHub 下载页面](https://github.com/impulseeee/my_test_repository/releases/tag/miaoscan-v1.0.0)
 
+## 安卓扫码下载
+
+用手机相机扫描下方二维码，直接下载喵扫 1.0.0 安装包（8.9 MB，适用于 Android 10 及以上）。
+
+<img src="docs/MiaoScan-Android-QR.png" width="300" alt="喵扫安卓安装包下载二维码" />
+
+[查看高清二维码](https://raw.githubusercontent.com/impulseeee/my_test_repository/miaoscan/docs/MiaoScan-Android-QR.png) · [直接下载 APK](https://github.com/impulseeee/my_test_repository/releases/download/miaoscan-v1.0.0/MiaoScan.apk)
+
 ## 下载 1.0.0
 
 | 版本 | 适合的场景 |
