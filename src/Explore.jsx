@@ -1,3 +1,4 @@
+import { imageUrl } from './endpoints.js';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Heart,
@@ -59,7 +60,7 @@ export function Header({ scope, navigate }) {
     <header>
       <div className="wrap nav-inner">
         <button className="logo" onClick={() => navigate('home')}>
-          <img width="46" height="42" src="/mark.webp" alt="" />
+          <img width="46" height="42" src={imageUrl('/mark.webp')} alt="" />
           比价喵
         </button>
         <nav>
@@ -94,19 +95,14 @@ export function Hero({ search, items, query }) {
   return (
     <section className="hero">
       <div className="wrap hero-inner">
-        <img src="/mascot.webp" alt="" fetchPriority="high" className="cat" />
+        <img src={imageUrl('/mascot.webp')} alt="" fetchPriority="high" className="cat" />
         <div className="hero-copy">
           <h1>
             全网比价，
             <span>
               聪明省钱
               <svg viewBox="0 0 220 18" fill="none" aria-hidden="true">
-                <path
-                  d="M4 15 Q88 -5 215 11"
-                  stroke="currentColor"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                />
+                <path d="M4 15 Q88 -5 215 11" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
               </svg>
             </span>
           </h1>
@@ -125,6 +121,7 @@ export function Hero({ search, items, query }) {
               ref={field}
               aria-label="搜索商品名称或型号"
               placeholder="搜索商品名称或型号"
+              maxLength={90}
               autoComplete="off"
               value={input}
               onChange={(e) => {
@@ -255,7 +252,8 @@ export function Toolbar({
         </h2>
         {query ? (
           <button className="tag" onClick={resetSearch}>
-            <span>{query}</span> · {count} 件<X />
+            <span>{query}</span>
+            <X />
           </button>
         ) : scope === 'history' && count > 0 ? (
           <button className="status" onClick={clearHistory}>
@@ -296,8 +294,10 @@ export function Store({ name }) {
     <span className="store">
       {name === '淘宝' ? (
         <b className="tao">淘</b>
+      ) : stores[name] ? (
+        <img alt="" src={imageUrl('/stores/' + stores[name] + '.png')} />
       ) : (
-        stores[name] && <img alt="" src={'/stores/' + stores[name] + '.png'} />
+        <b className="store-letter">{name.slice(0, 1)}</b>
       )}
       {name}
     </span>
@@ -320,7 +320,10 @@ export function ProductImage({ row }) {
     <img
       alt={row.name}
       className={'photo ' + (row.image.startsWith('/products/') ? 'studio' : 'retail')}
-      src={row.image + (count === 1 ? (row.image.includes('?') ? '&retry=1' : '?retry=1') : '')}
+      referrerPolicy="no-referrer"
+      src={
+        count === 1 && row.fallback ? row.fallback : imageUrl(row.image) + (count === 1 ? '?retry=1' : '')
+      }
       loading={row.rank < 10 ? 'eager' : 'lazy'}
       onError={() => setFailed({ url: row.image, count: count + 1 })}
     />
@@ -332,7 +335,7 @@ export function ProductCard({ row, saved, toggle, open }) {
     pct = spread(row);
   const note = dated(row) ? '缓存价' : best.terms?.[0] || (row.offers.length > 1 ? '同价' : '');
   return (
-    <article className="card">
+    <article className={row.remote ? 'card matched' : 'card'}>
       <button className="card-main" onClick={() => open(row)} aria-label={'查看比价 ' + row.name}>
         <div className={'visual item-' + row.id}>
           <ProductImage row={row} />
@@ -394,7 +397,7 @@ export function Empty({ scope, query, reset, limited }) {
   const label = limited
     ? '没有符合当前条件的商品'
     : isSearch
-      ? '暂未收录该商品的有效报价'
+      ? '暂未找到匹配的公开报价'
       : scope === 'favorites'
         ? '还没有收藏商品'
         : scope === 'history'
@@ -406,8 +409,7 @@ export function Empty({ scope, query, reset, limited }) {
       <h3>{label}</h3>
       {isSearch && (
         <>
-          <p>试试更短的型号，或带着关键词去平台搜索</p>
-          <SearchElsewhere text={query} />
+          <p>试试品牌加型号，或去上方平台用原关键词搜索。</p>
         </>
       )}
       {scope === 'favorites' && !limited && <p>点击商品右上角的爱心，就能在这里查看。</p>}

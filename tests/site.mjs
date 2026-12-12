@@ -43,7 +43,7 @@ try {
     }
     const phone = 'Apple iPhone 17 Pro';
     await click('iPhone 17');
-    assert.ok((await headings()).every((name) => /iphone 17/i.test(name)));
+    assert.ok((await headings()).includes(phone));
     await click('收藏 ' + phone);
     await click('查看比价 ' + phone);
     const dialog = page.locator('dialog');
@@ -57,6 +57,7 @@ try {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await first.waitFor();
     await click('我的收藏');
+    await button('取消收藏 ' + phone).waitFor({ timeout: 18000 });
     assert.deepEqual(await headings(), [phone]);
     await click('取消收藏 ' + phone);
     assert.equal(await cards.count(), 0);
@@ -67,6 +68,7 @@ try {
     assert.equal(await cards.count(), 0);
     await click('首页');
     await click('省钱榜单');
+    await cards.nth(2).waitFor({ timeout: 18000 });
     const percent = await page.locator('.badge').allTextContents();
     const vals = percent.map((v) => parseFloat(v));
     assert.ok(vals.length >= 3 && vals[0] >= vals[1] && vals[1] >= vals[2]);
@@ -102,9 +104,30 @@ try {
     assert.ok((await headings()).includes('任天堂 Switch 2'));
     await field.fill('zzxx-404-no-sku');
     await field.press('Enter');
+    await page.locator('.repeat-query').waitFor({ timeout: 18000 });
     assert.equal(await cards.count(), 0);
-    assert.equal(await page.locator('.empty .more-shops a').count(), 4);
+    assert.ok((await page.locator('.online-links a').count()) >= 6);
+    assert.ok(
+      (await page.locator('.online-links a').first().getAttribute('href')).includes('zzxx-404-no-sku'),
+    );
+    await page.goto(new URL('?q=oppo%20enco%20free4', base).href, { waitUntil: 'domcontentloaded' });
+    await page.locator('.repeat-query').waitFor({ timeout: 18000 });
+    const model = 'OPPO Enco Free4';
+    await button('查看比价 ' + model).waitFor();
+    assert.equal((await headings()).filter((name) => name === model).length, 1);
+    if ((await cards.count()) === 1) {
+      assert.ok((await page.locator('.single-quotes .store-line').count()) >= 2);
+      assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
+    }
+    await click('查看比价 ' + model);
+    assert.ok((await dialog.locator('.store-line').count()) >= 2);
+    assert.ok((await dialog.innerText()).includes('选购建议'));
+    await click('关闭');
+    await page.goBack();
+    await page.locator('.repeat-query').waitFor({ timeout: 18000 });
+    assert.equal(await field.inputValue(), 'zzxx-404-no-sku');
     await click('清空搜索');
+    await first.waitFor({ timeout: 18000 });
     assert.equal(await cards.count(), 20);
     await click('查看更多');
     assert.equal(await cards.count(), 40);

@@ -1849,3 +1849,239 @@ summary {
     letter-spacing: -0.03em;
   }
 }
+
+.online-search,
+.search-progress,
+.online-links,
+.online-links a,
+.repeat-query,
+.shop-results h3 {
+  display: flex;
+  align-items: center;
+}
+.online-search {
+  background: #fff;
+  border: 1px solid #e0e9fa;
+  border-radius: 14px;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.search-progress {
+  gap: 8px;
+  color: #243a5c;
+  font-weight: 500;
+}
+.search-progress svg {
+  color: var(--blue);
+  width: 18px;
+  height: 18px;
+}
+.repeat-query {
+  gap: 5px;
+  color: var(--blue);
+  font-size: 14px;
+  margin-left: 6px;
+}
+.repeat-query svg,
+.online-links svg {
+  width: 14px;
+  height: 14px;
+}
+.online-links {
+  flex-wrap: wrap;
+  color: var(--muted);
+  gap: 9px 22px;
+}
+.online-links a {
+  gap: 4px;
+  color: var(--blue);
+  font-weight: 500;
+}
+.online-links a:hover,
+.repeat-query:hover {
+  text-decoration: underline;
+}
+.store-letter {
+  display: grid;
+  place-items: center;
+  line-height: 1.5;
+  width: 1.5em;
+  height: 1.5em;
+  background: #ed323b;
+  color: white;
+  font-size: 1em;
+  border-radius: 5px;
+}
+.shop-results {
+  margin: 26px 0 0;
+}
+.shop-results > h3 {
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: 19px;
+  margin-bottom: 15px;
+}
+.shop-results small {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.store-card {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+}
+.store-card .card-foot {
+  margin-top: 16px;
+}
+.store-card .info h3,
+.matched .info h3 {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.42;
+  height: 2.84em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.matched .offer .store {
+  overflow: hidden;
+  min-width: 0;
+}
+.matched .offer strong {
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  .online-search {
+    font-size: 14px;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .search-progress {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .online-links {
+    gap: 8px 15px;
+    line-height: 1.8;
+  }
+  .online-links a svg {
+    display: none;
+  }
+  .repeat-query {
+    margin-left: 4px;
+  }
+  .search-progress > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .shop-results > h3 {
+    font-size: 17px;
+  }
+  .store-letter {
+    display: none;
+  }
+}
+
+.single-result {
+  display: grid;
+  gap: clamp(12px, 1.08vw, 17px);
+  grid-template-columns: clamp(208px, 21%, 270px) minmax(0, 1fr);
+}
+.single-result .info h3 {
+  height: auto;
+}
+.single-quotes {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(16px, 2vw, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: white;
+}
+.quoted-at {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-bottom: 16px;
+}
+.quoted-at h3 {
+  font-size: 19px;
+}
+.quoted-at a {
+  font-size: 13px;
+  color: var(--muted);
+}
+.quoted-at a:hover {
+  color: var(--blue);
+}
+.single-quotes .advice p {
+  font-size: 15px;
+}
+@media (max-width: 860px) {
+  .single-result {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .single-result .card-main {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+  }
+  .single-result .visual {
+    width: 36%;
+    flex-shrink: 0;
+    aspect-ratio: 1;
+  }
+  .single-result .info {
+    flex: 1;
+    min-width: 0;
+    padding-left: 0;
+  }
+  .single-result .info h3 {
+    padding-right: 27px;
+  }
+  .single-result .card-foot {
+    padding-bottom: 2px;
+  }
+  .single-quotes {
+    padding: 14px;
+  }
+  .single-quotes .advice {
+    margin-top: 12px;
+  }
+  .single-quotes .advice p {
+    font-size: 14px;
+  }
+  .quoted-at {
+    margin-bottom: 10px;
+  }
+  .quoted-at h3 {
+    font-size: 16px;
+  }
+  .quoted-at a {
+    font-size: 12px;
+  }
+}
+@media (max-width: 520px) {
+  .online-links {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px 10px;
+    white-space: nowrap;
+  }
+  .online-search {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+}

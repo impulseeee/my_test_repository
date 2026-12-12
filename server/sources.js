@@ -4,6 +4,12 @@ import iconv from 'iconv-lite';
 export const zolSources = [
   ['apple', 1, 'cell_phone/apple/', '智能手机'],
   ['sony', 1, 'microphone/sony/', '耳机'],
+  ...['oppo', 'huawei', 'xiaomi', 'edifier', 'bose', 'jbl', 'sennheiser', 'vivo'].map((brand) => [
+    'audio-' + brand,
+    1,
+    'microphone/' + brand + '/',
+    '耳机',
+  ]),
   ['dyson', 3, 'electric_hair_dryer/dyson/', '电吹风'],
   ['mac', 2, 'notebook/apple/', '笔记本电脑'],
   ['switch', 1, 'zsyxj/nintendo/', '掌上游戏机'],
@@ -200,8 +206,7 @@ export function parseDetail(input, path) {
   if (!$('.product-model__name').length) return [];
   const rows = $('.product-price-box .m-price, .price-b2c .m-price').closest('a').toArray();
   for (const box of $('.pk-main-pro.pkA')) {
-    if ($(box).find('.pk-main__name a').attr('href') === path)
-      rows.push(...$(box).find('.pk-b2c-list a'));
+    if ($(box).find('.pk-main__name a').attr('href') === path) rows.push(...$(box).find('.pk-b2c-list a'));
   }
   return priceRows($, rows);
 }
@@ -240,18 +245,20 @@ const mixedCategories = [
   [8, /卷纸|厕纸|洗衣|吸顶灯|纸巾|水杯|牙刷|被子|床上用品/],
 ];
 export function parseDeals(input, feed, checked) {
-  const html = input.toString('utf8'),
-    $ = load(html),
-    result = [];
-  for (const el of $('a.common-product-li-home')) {
+  const cards = Array.isArray(input);
+  const html = cards ? '' : input.toString('utf8');
+  const $ = cards ? null : load(html);
+  const result = [];
+  for (const el of cards ? input : $('a.common-product-li-home')) {
     try {
-      const url = new URL($(el).attr('href'), feed.url);
-      if (url.origin !== 'https://www.gwdang.com') continue;
-      const data = url.searchParams.get('data');
-      if (!data || data.length > 30000) continue;
-      const v = JSON.parse(
-        decodeURIComponent(Buffer.from(data.replaceAll(' ', '+'), 'base64').toString()),
-      );
+      let v = el;
+      if (!cards) {
+        const url = new URL($(el).attr('href'), feed.url);
+        if (url.origin !== 'https://www.gwdang.com') continue;
+        const data = url.searchParams.get('data');
+        if (!data || data.length > 30000) continue;
+        v = JSON.parse(decodeURIComponent(atob(data.replaceAll(' ', '+'))));
+      }
       const {
         title,
         price,
@@ -273,7 +280,7 @@ export function parseDeals(input, feed, checked) {
         continue;
       const link = dealLink(store, sku);
       if (!link) continue;
-      const type = clean($(el).find('.keyword').text());
+      const type = clean(cards ? v.keyword : $(el).find('.keyword').text());
       const terms = getTerms(info, steps);
       const detail = steps
         .replace(/;[^\]]*\]/g, '】')
@@ -283,7 +290,7 @@ export function parseDeals(input, feed, checked) {
         .trim();
       const idx = html.indexOf('dp_id:"' + sku + '"');
       const short = idx < 0 ? '' : html.slice(idx, idx + 650).match(/show_title:"([^"]+)"/)?.[1];
-      const name = short?.replaceAll('\\u002F', '/') || title;
+      const name = (cards ? v.show_title : short)?.replaceAll('\\u002F', '/') || title;
       const cat =
         feed.id === 'pdd' ? mixedCategories.find(([, re]) => re.test(type + title))?.[0] : feed.cat;
       if (!cat) continue;

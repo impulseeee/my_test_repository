@@ -16,6 +16,8 @@ export const stores = {
   淘宝: 'taobao',
   唯品会: 'vip',
   'Apple 官网': 'apple',
+  当当: '',
+  苏宁易购: '',
 };
 export const emptyFilters = { min: '', max: '', platforms: [], multi: false };
 export const countFilters = (f) => Number(!!(f.min || f.max)) + f.platforms.length + Number(f.multi);
@@ -39,6 +41,10 @@ const normalize = (text) =>
     .replace(/[\s\-.,·()（）/+_]+/g, '');
 const synonyms = [
   ['苹果', 'apple'],
+  ['oppo', '欧珀'],
+  ['机械键盘', '机械式键盘'],
+  ['漫步者', 'edifier'],
+  ['联想', 'lenovo'],
   ['索尼', 'sony'],
   ['任天堂', 'nintendo'],
   ['戴森', 'dyson'],
@@ -80,6 +86,9 @@ function parts(query) {
     .normalize('NFKC')
     .toLowerCase()
     .trim()
+    .replace(/欧珀|欧泊(?=\s*enco)/g, 'oppo')
+    .replace(/(enco)\s*(free|air|buds|x)\s*(\d+)/g, '$1$2$3')
+    .replace(/(enco\w*?\d+)\s*(?:代)?(?:无线蓝牙耳机|真无线耳机|蓝牙耳机|耳机)$/g, '$1')
     .replace(/(?:苹果|apple)\s*(?=\d{2})/g, 'iphone')
     .replace(/(?:iphone|switch|小米|华为|红米|ipad|荣耀|airpods|macbook)\s+\d+/g, (s) =>
       s.replace(/\s/g, ''),
@@ -105,9 +114,10 @@ export function selectRows(
   const out = items.filter((row) => {
     if (saved && !order.has(row.id)) return false;
     if (cat && cat !== row.cat) return false;
-    if ((multi && row.offers.length < 2) || (scope === 'ranking' && !gap(row))) return false;
-    if (words.includes('手机') && row.type !== '智能手机') return false;
-    if (words.length) {
+    if (!row.offers.length || (multi && row.offers.length < 2) || (scope === 'ranking' && !gap(row)))
+      return false;
+    if (!row.remote && words.includes('手机') && row.type !== '智能手机') return false;
+    if (words.length && !row.remote) {
       const text = searchable(row);
       if (query !== categories[row.cat] && !words.every((w) => text.includes(w))) return false;
     }
@@ -136,6 +146,11 @@ export function merchant(store, terms) {
   }[store];
 }
 const buyingTips = [
+  [/图书/, '核对 ISBN、版次、装帧与册数，注意区分单册和整套价格。'],
+  [/猫粮|狗粮|宠物食品/, '按每公斤价格比较，核对适用年龄、配方、保质期及开封后的保存要求。'],
+  [/洗衣液|洗衣粉|洗洁精/, '比较每公斤价格和建议用量，留意袋装补充液与瓶装的区别。'],
+  [/牙膏/, '核对净含量与支数，按每 100 克的到手价比较。'],
+  [/乐高|积木/, '按套装编号、零件数量和版本核对同款，注意区分成品和单独配件。'],
   [/头戴式|WH-1000X/, '核对耳机是否为国行全新机，确认收纳盒、连接线及拆封退换条件。'],
   [/耳机|AirPods/i, '留意国行保修和拆封退换规定，确认是否包含充电盒。'],
   [/Switch|掌上游戏机/, '确认主机地区版本、联机服务和保修范围，区分单机版和游戏套装。'],

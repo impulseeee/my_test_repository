@@ -1,3 +1,4 @@
+import { searchPage } from './search.js';
 import express from 'express';
 import sharp from 'sharp';
 import { gzipSync } from 'node:zlib';
@@ -21,6 +22,16 @@ app.get('/api/updates', (req, res) => {
     clearInterval(heartbeat);
     unsubscribe();
   });
+});
+app.get('/api/search', async (req, res) => {
+  const { q, source, page = '1' } = req.query;
+  try {
+    const result = await searchPage(source, q, Number(page));
+    if (!result) return res.status(400).json({ error: '请输入商品名称或型号' });
+    res.set('Cache-Control', 'private,max-age=120').json(result);
+  } catch {
+    res.status(503).json({ error: '该来源暂时无法查询' });
+  }
 });
 app.get('/api/products', (req, res) => {
   const data = catalog();

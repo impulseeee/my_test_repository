@@ -77,9 +77,7 @@ export function Filter({ filters, apply, onClose, available }) {
                 onClick={() =>
                   setValues({
                     ...values,
-                    platforms: platforms.includes(s)
-                      ? platforms.filter((i) => i !== s)
-                      : [...platforms, s],
+                    platforms: platforms.includes(s) ? platforms.filter((i) => i !== s) : [...platforms, s],
                   })
                 }
               >
@@ -109,7 +107,7 @@ export function Filter({ filters, apply, onClose, available }) {
 }
 export function Detail({ row, saved, toggle, onClose, recheck, checking }) {
   const best = row.offers[0];
-  const searchTerm = row.id.startsWith('z') ? row.title : row.name.slice(0, 32);
+  const searchTerm = shoppingKeyword(row);
   const quotedAt = row.quoted || row.checked;
   const valid = row.offers.length > 1;
   return (
@@ -149,6 +147,68 @@ export function Detail({ row, saved, toggle, onClose, recheck, checking }) {
           {saved ? '已收藏' : '收藏'}
         </button>
       </div>
+      <Comparison row={row} />
+      <div className="extra">
+        <span>去平台搜索</span>
+        <SearchElsewhere text={searchTerm} />
+      </div>
+      <div className="sources">
+        <span>
+          来源　
+          <a target="_blank" rel="noreferrer" href={row.sourceUrl}>
+            {row.source}
+            <ExternalLink />
+          </a>
+          {row.offers.some((o) => o.store === 'Apple 官网') ? '、Apple 官网' : ''} ·{' '}
+          {formatTime(quotedAt, true)} {row.quoted ? '发布' : '查询'}
+        </span>
+        {row.id.startsWith('z') && (!row.remote || row.canVerify) && (
+          <button disabled={checking} onClick={recheck}>
+            <RefreshCw className={checking ? 'spin' : ''} />
+            {checking ? '查询中' : '重新查询'}
+          </button>
+        )}
+      </div>
+      <details>
+        <summary>报价说明</summary>
+        <p>
+          仅比较已收录的同型号公开报价。价差百分比为最高价与最低价之差占最高价的比例。部分主图为示意图，配色与图中活动价仅供参考。运费、地区、库存、会员及优惠资格可能影响实付，请以下单页为准。
+        </p>
+        <p>{row.title}</p>
+        {row.offers.map((o) => (
+          <p key={o.store}>
+            {o.shop || o.store} · {formatTime(o.checked || row.checked, true)} 查询
+          </p>
+        ))}
+      </details>
+    </Dialog>
+  );
+}
+
+export function Confirm({ onClose, onConfirm }) {
+  return (
+    <Dialog title="清空记录" kind="confirm" onClose={onClose}>
+      <h2>清空最近浏览？</h2>
+      <p>将删除此浏览器中的浏览记录，收藏会保留。</p>
+      <div className="filter-actions">
+        <button onClick={onClose}>取消</button>
+        <button className="primary" onClick={onConfirm}>
+          确认清空
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
+function shoppingKeyword(row) {
+  return row.id.startsWith('z') ? row.title : row.name.slice(0, 32);
+}
+export function Comparison({ row }) {
+  const best = row.offers[0];
+  const valid = row.offers.length > 1;
+  const searchTerm = shoppingKeyword(row);
+  return (
+    <>
       <div className="platforms">
         {row.offers.map((o) => {
           const delta = difference(o.price, best.price);
@@ -198,54 +258,6 @@ export function Detail({ row, saved, toggle, onClose, recheck, checking }) {
         </h3>
         <p>{advice(row)}</p>
       </div>
-      <div className="extra">
-        <span>去平台搜索</span>
-        <SearchElsewhere text={searchTerm} />
-      </div>
-      <div className="sources">
-        <span>
-          来源　
-          <a target="_blank" rel="noreferrer" href={row.sourceUrl}>
-            {row.source}
-            <ExternalLink />
-          </a>
-          {row.offers.some((o) => o.store === 'Apple 官网') ? '、Apple 官网' : ''} ·{' '}
-          {formatTime(quotedAt, true)} {row.quoted ? '发布' : '查询'}
-        </span>
-        {row.id.startsWith('z') && (
-          <button disabled={checking} onClick={recheck}>
-            <RefreshCw className={checking ? 'spin' : ''} />
-            {checking ? '查询中' : '重新查询'}
-          </button>
-        )}
-      </div>
-      <details>
-        <summary>报价说明</summary>
-        <p>
-          仅比较已收录的同型号公开报价。价差百分比为最高价与最低价之差占最高价的比例。部分主图为示意图，配色与图中活动价仅供参考。运费、地区、库存、会员及优惠资格可能影响实付，请以下单页为准。
-        </p>
-        <p>{row.title}</p>
-        {row.offers.map((o) => (
-          <p key={o.store}>
-            {o.shop || o.store} · {formatTime(o.checked || row.checked, true)} 查询
-          </p>
-        ))}
-      </details>
-    </Dialog>
-  );
-}
-
-export function Confirm({ onClose, onConfirm }) {
-  return (
-    <Dialog title="清空记录" kind="confirm" onClose={onClose}>
-      <h2>清空最近浏览？</h2>
-      <p>将删除此浏览器中的浏览记录，收藏会保留。</p>
-      <div className="filter-actions">
-        <button onClick={onClose}>取消</button>
-        <button className="primary" onClick={onConfirm}>
-          确认清空
-        </button>
-      </div>
-    </Dialog>
+    </>
   );
 }
