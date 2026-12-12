@@ -1,0 +1,10 @@
+node_modules/
+dist/
+work/
+generated_images/
+data/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
