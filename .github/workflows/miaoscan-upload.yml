@@ -1,0 +1,28 @@
+name: Upload MiaoScan 1.0.0 draft assets
+on:
+  push:
+    branches: [miaoscan-dist]
+    paths: [v1.0.0/SHA256SUMS.txt]
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.repository == 'impulseeee/my_test_repository'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the five distribution files
+        working-directory: v1.0.0
+        run: |
+          echo "8987badf382f6849a698ad66fc771cbdb8575b64aa29d953f243db1acd4e72bf  SHA256SUMS.txt" | sha256sum --check
+          sha256sum --check SHA256SUMS.txt
+      - name: Upload to the existing MiaoScan draft only
+        working-directory: v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/479736957" | jq -e '.draft and .tag_name == "miaoscan-v1.0.0" and .target_commitish == "8dbc1bdef391a1e794fe755aa6d62c9200e36bc3"'
+          gh release upload miaoscan-v1.0.0 --repo "$GITHUB_REPOSITORY" MiaoScan.apk MiaoScan.html MiaoScan-source.zip MiaoScan-web.zip MiaoScan-checks.zip SHA256SUMS.txt
