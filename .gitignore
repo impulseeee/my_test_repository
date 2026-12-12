@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.tsbuildinfo
+qingsao/public/ocr/
+sdk/
+**/.staging.*
+*.apk
+*.aab
+*.jks
+*.p12
+*.pem
+*.keystore
+*.key
+keys/
+.env*
+*.log
+.DS_Store

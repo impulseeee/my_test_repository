@@ -1,0 +1,222 @@
+html:has(.ms-camera[open]) {
+  overflow: hidden;
+}
+
+dialog.ms-camera {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  color: #fff;
+  color-scheme: dark;
+  background: #121211;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font: inherit;
+}
+.ms-camera[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ms-camera::backdrop {
+  background: #121211;
+}
+.ms-camera button {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  border: none;
+  background: transparent;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 15px;
+  touch-action: manipulation;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.ms-camera button:focus-visible {
+  outline: 3px solid #ffdf44;
+  outline-offset: 3px;
+}
+.ms-camera button:active:not(:disabled) {
+  opacity: 0.76;
+}
+.ms-camera button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ms-camera-head,
+.ms-camera-controls {
+  display: grid;
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin: 0 auto;
+}
+.ms-camera-head {
+  max-width: 1024px;
+  padding: 6px 14px;
+  font-size: 17px;
+}
+.ms-camera-head button:first-child {
+  justify-self: start;
+}
+.ms-camera-head button:last-child {
+  justify-self: end;
+}
+.ms-camera-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #090909;
+}
+.ms-camera-view video,
+.ms-camera-edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.ms-camera-edge {
+  filter: drop-shadow(0 1px 2px #0005);
+}
+.ms-camera-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  background: rgb(0 0 0 / 65%);
+}
+.ms-camera-controls {
+  justify-items: center;
+  max-width: 500px;
+  padding: clamp(16px, 3.5vh, 34px) 0;
+}
+.ms-camera-controls button {
+  flex-direction: column;
+  font-size: 12px;
+}
+.ms-camera-controls .ms-camera-shutter {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 4px solid #ffdf44;
+  background: #fff;
+  box-shadow: inset 0 0 0 4px #121211;
+  transition: transform 0.12s;
+}
+.ms-camera-shutter:active {
+  transform: scale(0.94);
+}
+.ms-camera-message {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  gap: 15px;
+  text-align: center;
+  background: #121211;
+}
+.ms-camera-message > :first-child {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+.ms-camera-message > :last-child {
+  margin-bottom: auto;
+}
+.ms-camera-message h2 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  color: inherit;
+}
+.ms-camera-message p {
+  margin: 0 auto 14px;
+  max-width: 19em;
+  color: #c1c1ba;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.ms-camera-message .ms-camera-native,
+.ms-camera-message .ms-camera-album {
+  width: min(270px, 100%);
+  min-height: 50px;
+  font-weight: 600;
+  background: #ffdf44;
+  color: #121211;
+  border-radius: 14px;
+  font-size: 16px;
+}
+.ms-camera-message .ms-camera-native + .ms-camera-album {
+  color: white;
+  background: #30302e;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .ms-camera[open] {
+    flex-direction: row;
+  }
+  .ms-camera-head,
+  .ms-camera-controls {
+    width: auto;
+    height: 100%;
+    padding: 8px;
+    grid-template-columns: auto;
+    grid-template-rows: 1fr auto 1fr;
+    justify-items: center;
+  }
+  .ms-camera-head button:first-child {
+    align-self: start;
+  }
+  .ms-camera-head button:last-child {
+    align-self: end;
+  }
+  .ms-camera-head strong {
+    writing-mode: vertical-rl;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+  }
+  .ms-camera-controls .ms-camera-shutter {
+    width: 64px;
+    height: 64px;
+  }
+  .ms-camera-message {
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ms-camera-spinner {
+    animation: ms-camera-spin 0.9s linear infinite;
+  }
+}
+@keyframes ms-camera-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
